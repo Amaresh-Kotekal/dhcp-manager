@@ -143,6 +143,10 @@ ifl_ret ifl_lock_init (ifl_lock_t** lock)
             | pthread_mutexattr_setpshared(&mAttr,  PTHREAD_PROCESS_PRIVATE)))
     {
         _what_is_the_problem(111, rc, "Mutex attr set failed");
+        if ((rc = pthread_mutexattr_destroy(&mAttr)))
+        {
+            _what_is_the_problem(111, rc, "Mutex attr destroy failed");
+        }
     }
     else
     if (!(mtLock = (pthread_mutex_t*) malloc (sizeof(pthread_mutex_t))))
@@ -154,12 +158,25 @@ ifl_ret ifl_lock_init (ifl_lock_t** lock)
     if ((rc = pthread_mutex_init(mtLock, &mAttr)))
     {
          _what_is_the_problem(111, rc, "Mutex init failed");
+         free(mtLock);
+         mtLock = NULL;
+         if ((rc = pthread_mutexattr_destroy(&mAttr)))
+         {
+             _what_is_the_problem(111, rc, "Mutex attr destroy failed");
+         }
          ret = IFL_LOCK_INIT_ERROR;
     }
     else
     if ((rc = pthread_mutexattr_destroy(&mAttr)))
     {
         _what_is_the_problem(111, rc, "Mutex attr destroy failed");
+        if ((rc = pthread_mutex_destroy(mtLock)))
+        {
+            _what_is_the_problem(111, rc, "Mutex destroy failed");
+        }
+        /*CID: 54374 Free the mutex to avoid memory leak*/
+        free(mtLock);
+        mtLock = NULL;
     }
     else
     {

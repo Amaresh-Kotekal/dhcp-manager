@@ -216,7 +216,7 @@ int configureNetworkInterface(PCOSA_DML_DHCPC_FULL pDhcpc)
     }
 
     int sockfd;
-    struct ifreq ifr;
+    struct ifreq ifr = {0};
     struct sockaddr_in* addr;
 
     // Create a socket
@@ -226,7 +226,8 @@ int configureNetworkInterface(PCOSA_DML_DHCPC_FULL pDhcpc)
     }
 
     // Set the interface name
-    strncpy(ifr.ifr_name, pDhcpc->Cfg.Interface, IFNAMSIZ);
+    /*CID: 66194: Buffer overrun prevention for interface name*/
+    strncpy(ifr.ifr_name, pDhcpc->Cfg.Interface, IFNAMSIZ - 1);
 
     // Set the IP address
     addr = (struct sockaddr_in*)&ifr.ifr_addr;

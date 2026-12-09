@@ -3639,6 +3639,8 @@ CosaDhcpInitJournal
             {
                  DHCPMGR_LOG_WARNING("%s-%d : Failed to read data from file \n", __FUNCTION__, __LINE__);
                  fclose( fileRead );
+                 /*CID: 38745 Free the allocated memory to avoid memory leak*/
+                 free(data);
                  return ANSC_STATUS_FAILURE;
             }
          }
