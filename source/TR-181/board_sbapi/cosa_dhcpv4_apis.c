@@ -783,7 +783,6 @@ static void readDHCPv4ServerPoolFromPSM()
     unsigned int* poolList = NULL;
     int retPsmGet = CCSP_SUCCESS;
     PCOSA_DML_DHCPS_POOL_FULL_LINK_OBJ pPoolLinkObj = NULL;
-    PCOSA_DML_DHCPS_POOL_FULL   pPool = NULL;
     unsigned int saddrCnt = 0;
     unsigned int* saddrList = NULL;
     int retPsmGet1 = CCSP_SUCCESS;
@@ -822,11 +821,10 @@ static void readDHCPv4ServerPoolFromPSM()
 
             AnscSListInitializeHeader(&(pPoolLinkObj->StaticAddressList));
             AnscSListInitializeHeader(&(pPoolLinkObj->OptionList));
+            /*CID : 42694 - Avoid overwriting and mem leak */
+            DHCPV4_POOL_SET_DEFAULTVALUE(&pPoolLinkObj->SPool);
 
-            pPool = &(pPoolLinkObj->SPool);
-            DHCPV4_POOL_SET_DEFAULTVALUE(pPool);
-
-            getDHCPv4ServerPoolParametersFromPSM(poolList[i], pPool);
+            getDHCPv4ServerPoolParametersFromPSM(poolList[i], &pPoolLinkObj->SPool);
 
 
             // find optionList and SAddrList
@@ -2914,7 +2912,8 @@ int sbapi_get_dhcpv4_active_number(int index, ULONG minAddress, ULONG maxAddress
                 return(0);
         }
         while(fgets(buffer,sizeof(buffer),fp)){
-                if(sscanf((const char*)buffer,"%lu %20s %16s",&t1,mac,ip)<3){
+            /*CID : 60159  and CID : 60160 Fix for mac and ip sscanf buffer overflow */
+                if(sscanf((const char*)buffer,"%lu %19s %15s",&t1,mac,ip)<3){
                 continue;
                 }
         // compare subnet for correct pool
@@ -3599,7 +3598,7 @@ CosaDhcpInitJournal
         cJSON *json = NULL;
         FILE *fileRead = NULL;
         char PartnerID[PARTNER_ID_LEN] = {0};
-        ULONG size = PARTNER_ID_LEN - 1;
+        ULONG size = sizeof(PartnerID);
         int len;
         errno_t rc = -1;
         int check_ret;
