@@ -3274,7 +3274,8 @@ CosaDmlDhcpv6sGetPool
     )
 {
     UNREFERENCED_PARAMETER(hContext);
-    if ( ulIndex+1 > uDhcpv6ServerPoolNum )
+    /*CID: 47871 - overrun-buffer-arg */
+    if ( (ulIndex >= DHCPV6S_POOL_NUM) || (ulIndex+1 > uDhcpv6ServerPoolNum) )
         return ANSC_STATUS_FAILURE;
 
     /* CID 72229 fix */

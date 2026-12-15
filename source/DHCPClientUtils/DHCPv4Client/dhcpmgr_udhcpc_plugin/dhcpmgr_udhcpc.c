@@ -103,20 +103,21 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
 
     if ((env = getenv(DHCP_INTERFACE_NAME)) != NULL)
     {
-        strncpy(dhcpv4_data->ifname, env, sizeof(dhcpv4_data->ifname));
+        strncpy(dhcpv4_data->ifname, env, sizeof(dhcpv4_data->ifname) - 1);
     }
 	
     //need to handle the else case incase of interface name is null
 
     if ((env = getenv(DHCP_SIPSRV)) != NULL)
     {
-        strncpy(dhcpv4_data->sipSrv, env, sizeof(dhcpv4_data->sipSrv));
+        strncpy(dhcpv4_data->sipSrv, env, sizeof(dhcpv4_data->sipSrv) - 1);
     }
  
   //need to handle the else case incase of DHCP_SIPSRV name is null
     if ((env = getenv(DHCP_STATIC_ROUTES)) != NULL)
     {
-        strncpy(dhcpv4_data->staticRoutes, env, sizeof(dhcpv4_data->staticRoutes));
+        /*CID : 43512 Fix: Ensure strncpy does not overflow the buffer */
+          strncpy(dhcpv4_data->staticRoutes, env, sizeof(dhcpv4_data->staticRoutes) - 1);
     }
    
     //need to handle the else case incase of DHCP_STATIC_ROUTES name is null
@@ -124,7 +125,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
     /** DHCP server id */
     if ((env = getenv(DHCP_SERVER_ID)) != NULL)
     {
-        strncpy(dhcpv4_data->dhcpServerId, env, sizeof(dhcpv4_data->dhcpServerId));
+        strncpy(dhcpv4_data->dhcpServerId, env, sizeof(dhcpv4_data->dhcpServerId) - 1);
     }
     else
     {
@@ -134,7 +135,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
     /** DHCP State */
     if (pinfo->input_option != NULL)
     {
-        strncpy(dhcpv4_data->dhcpState, pinfo->input_option, sizeof(dhcpv4_data->dhcpState));
+        strncpy(dhcpv4_data->dhcpState, pinfo->input_option, sizeof(dhcpv4_data->dhcpState) - 1);
     }
     else
     {
@@ -148,7 +149,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         /** IP */
         if ((env = getenv(DHCP_IP_ADDRESS)) != NULL)
         {
-            strncpy(dhcpv4_data->address, env, sizeof(dhcpv4_data->address));
+            strncpy(dhcpv4_data->address, env, sizeof(dhcpv4_data->address) - 1);
         }
         else
         {
@@ -158,7 +159,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         /** Subnet mask. */
         if ((env = getenv(DHCP_SUBNET)) != NULL)
         {
-            strncpy(dhcpv4_data->netmask, env, sizeof(dhcpv4_data->netmask));
+            strncpy(dhcpv4_data->netmask, env, sizeof(dhcpv4_data->netmask) - 1);
         }
         else
         {
@@ -168,7 +169,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         /** Gateway. */
         if (pinfo->router != NULL)
         {
-            strncpy(dhcpv4_data->gateway, pinfo->router, sizeof(dhcpv4_data->gateway));
+            strncpy(dhcpv4_data->gateway, pinfo->router, sizeof(dhcpv4_data->gateway) - 1);
         }
         else
         {
@@ -188,13 +189,13 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
             tok = strtok (dns, " ");
             if (tok)
             {
-                strncpy(dhcpv4_data->dnsServer, tok, sizeof(dhcpv4_data->dnsServer));
+                strncpy(dhcpv4_data->dnsServer, tok, sizeof(dhcpv4_data->dnsServer) - 1);
             }
             /** dnsserver2 */
             tok = strtok(NULL, " ");
             if (tok)
             {
-                strncpy(dhcpv4_data->dnsServer1, tok, sizeof(dhcpv4_data->dnsServer1));
+                strncpy(dhcpv4_data->dnsServer1, tok, sizeof(dhcpv4_data->dnsServer1) - 1);
             }
         }
         else
@@ -253,7 +254,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         /* opt122 and opt125 for MTA */
         if ((env = getenv(DHCP_MTA_IPV4)) != NULL)
         {
-            strncpy(dhcpv4_data->mtaOption.option_122, env, sizeof(dhcpv4_data->mtaOption.option_122));
+            strncpy(dhcpv4_data->mtaOption.option_122, env, sizeof(dhcpv4_data->mtaOption.option_122) - 1);
             if ('\0' == dhcpv4_data->mtaOption.option_122[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for MTA IPv4 option \n", __FUNCTION__, __LINE__);
@@ -266,7 +267,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         }
         if ((env = getenv(DHCP_MTA_IPV6)) != NULL)
         {
-            strncpy(dhcpv4_data->mtaOption.option_125, env, sizeof(dhcpv4_data->mtaOption.option_125));
+            strncpy(dhcpv4_data->mtaOption.option_125, env, sizeof(dhcpv4_data->mtaOption.option_125) - 1);
             if ('\0' == dhcpv4_data->mtaOption.option_125[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for MTA IPv6 option \n", __FUNCTION__, __LINE__);
@@ -279,7 +280,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         }
         if ((env = getenv(DHCP_BOOT_FILE)) != NULL)
         {
-            strncpy(dhcpv4_data->mtaOption.cOption67, env, sizeof(dhcpv4_data->mtaOption.cOption67));
+            strncpy(dhcpv4_data->mtaOption.cOption67, env, sizeof(dhcpv4_data->mtaOption.cOption67) - 1);
             if ('\0' == dhcpv4_data->mtaOption.cOption67[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for MTA option 67 \n", __FUNCTION__, __LINE__);
@@ -292,7 +293,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         /** TFTP server address */
         if ((env = getenv (DHCP_TFTP_SERVER)) != NULL)
         {
-            strncpy(dhcpv4_data->cTftpServer, env, sizeof(dhcpv4_data->cTftpServer));
+            strncpy(dhcpv4_data->cTftpServer, env, sizeof(dhcpv4_data->cTftpServer) - 1);
             if ('\0' == dhcpv4_data->cTftpServer[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for TFTP server address \n", __FUNCTION__, __LINE__);
@@ -304,7 +305,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         }
         if ((env = getenv(DHCP_HOST_NAME)) != NULL)
         {
-            strncpy(dhcpv4_data->cHostName, env, sizeof(dhcpv4_data->cHostName));
+            strncpy(dhcpv4_data->cHostName, env, sizeof(dhcpv4_data->cHostName) - 1);
             if ('\0' == dhcpv4_data->cHostName[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for HostName \n", __FUNCTION__, __LINE__);
@@ -316,7 +317,7 @@ static int get_and_fill_env_data (DHCPv4_PLUGIN_MSG *dhcpv4_data, udhcpc_env_t* 
         }
         if((env = getenv(DHCP_DOMAIN_NAME)) != NULL)
         {
-            strncpy(dhcpv4_data->cDomainName, env, sizeof(dhcpv4_data->cDomainName));
+            strncpy(dhcpv4_data->cDomainName, env, sizeof(dhcpv4_data->cDomainName) - 1);
             if ('\0' == dhcpv4_data->cDomainName[0])
             {
                 DHCPMGR_LOG_ERROR("[%s-%d] Failed to copy data for DomainName \n", __FUNCTION__, __LINE__);

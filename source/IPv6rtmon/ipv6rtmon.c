@@ -76,6 +76,8 @@ int open_netlink_socket()
 
     if (setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &rcvBufSize, sizeof(rcvBufSize)) < 0) { // set socket options
         syslog(LOG_ERR, "Configuring SO_RCVBUF failed.");
+        /*CID: 55595 - Variable fd going out of scope*/
+        close(fd);
         return FAILURE;
     }
 
@@ -106,7 +108,8 @@ void read_event(int fd, int (*msg_handler)(struct sockaddr_nl *, struct nlmsghdr
     iov.iov_len = sizeof(buf);        // set size
 
     /* initialize protocol message header */
-    struct msghdr msg;
+    /*CID : 27419 -Initialize msg structure to avoid uninitialized memory usage */
+    struct msghdr msg = {0};
     {
         msg.msg_name = &nl;                  // nl address
         msg.msg_namelen = sizeof(nl);        // address size

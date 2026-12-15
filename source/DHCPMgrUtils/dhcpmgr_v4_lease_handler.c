@@ -187,14 +187,14 @@ ANSC_STATUS DhcpMgr_updateDHCPv4DML(PCOSA_DML_DHCPC_FULL pDhcpc)
     return ANSC_STATUS_SUCCESS;
 }
 
-int DhcpMgr_GetBCastFromIpSubnetMask(const char* inIpStr, const char* inSubnetMaskStr, char *outBcastStr)
+int DhcpMgr_GetBCastFromIpSubnetMask(const char* inIpStr, const char* inSubnetMaskStr, char *outBcastStr, size_t outBcastStrLen)
 {
    struct in_addr ip;
    struct in_addr subnetMask;
    struct in_addr bCast;
    int ret = RETURN_OK;
 
-   if (inIpStr == NULL || inSubnetMaskStr == NULL || outBcastStr == NULL)
+   if (inIpStr == NULL || inSubnetMaskStr == NULL || outBcastStr == NULL || outBcastStrLen == 0)
    {
       return RETURN_ERR;
    }
@@ -202,7 +202,8 @@ int DhcpMgr_GetBCastFromIpSubnetMask(const char* inIpStr, const char* inSubnetMa
    ip.s_addr = inet_addr(inIpStr);
    subnetMask.s_addr = inet_addr(inSubnetMaskStr);
    bCast.s_addr = ip.s_addr | ~subnetMask.s_addr;
-   strncpy(outBcastStr, inet_ntoa(bCast),strlen(inet_ntoa(bCast))+1);
+   /*CID: 72501 - buffer_size warning fix*/
+   strncpy(outBcastStr, inet_ntoa(bCast), outBcastStrLen - 1);
 
    return ret;
 }
@@ -216,7 +217,7 @@ int configureNetworkInterface(PCOSA_DML_DHCPC_FULL pDhcpc)
     }
 
     int sockfd;
-    struct ifreq ifr;
+    struct ifreq ifr = {0};
     struct sockaddr_in* addr;
 
     // Create a socket
@@ -226,7 +227,8 @@ int configureNetworkInterface(PCOSA_DML_DHCPC_FULL pDhcpc)
     }
 
     // Set the interface name
-    strncpy(ifr.ifr_name, pDhcpc->Cfg.Interface, IFNAMSIZ);
+    /*CID: 66194: Buffer overrun prevention for interface name*/
+    strncpy(ifr.ifr_name, pDhcpc->Cfg.Interface, IFNAMSIZ - 1);
 
     // Set the IP address
     addr = (struct sockaddr_in*)&ifr.ifr_addr;
@@ -247,7 +249,7 @@ int configureNetworkInterface(PCOSA_DML_DHCPC_FULL pDhcpc)
     }
 
     char broadcast[BUFLEN_32] = {0};
-    DhcpMgr_GetBCastFromIpSubnetMask(current->address, current->netmask, broadcast);
+    DhcpMgr_GetBCastFromIpSubnetMask(current->address, current->netmask, broadcast, sizeof(broadcast));
     
     // Set the broadcast address
     inet_pton(AF_INET, broadcast, &addr->sin_addr);

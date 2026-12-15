@@ -442,11 +442,8 @@ static int set_mta_config(const char *OptionValue, char *version)
     }
     if (strcmp(version, "v4") == 0)
     {
-        char *opt122 = strdup(OptionValue);
-        if (opt122 == NULL)
-        {
-            return -1;
-        }
+        /*CID: 66181 - opt122 going out of scope*/ 
+        const char *opt122 = OptionValue;
 
         char subop[16] = {0};
         int len = 0;
